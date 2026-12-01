@@ -1,7 +1,7 @@
 {
   "name": "seoscoreapi-mcp",
-  "version": "1.5.1",
-  "description": "Model Context Protocol server for SEO Score API: SEO, GEO (AI search visibility) and ADA/WCAG accessibility audits, AI citation tracking, site crawls and monitoring for Claude, ChatGPT, Cursor, VS Code and any MCP client",
+  "version": "1.6.0",
+  "description": "MCP server that lets Claude, Cursor, VS Code Copilot and Windsurf audit a website: SEO, GEO (AI search visibility), ADA/WCAG accessibility, site crawls and AI citation tracking. Hosted at seoscoreapi.com/mcp or run with npx.",
   "type": "module",
   "main": "index.js",
   "bin": {
@@ -34,7 +34,18 @@
     "accessibility",
     "wcag",
     "ada",
-    "llm-seo"
+    "llm-seo",
+    "mcp-server",
+    "seo-audit",
+    "website-audit",
+    "accessibility-audit",
+    "ai-search",
+    "ai-visibility",
+    "citation-tracking",
+    "site-crawler",
+    "vscode",
+    "copilot",
+    "claude-code"
   ],
   "author": "SEO Score API <info@seoscoreapi.com>",
   "license": "MIT",

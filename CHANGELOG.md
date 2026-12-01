@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.6.0 (2026-12-01)
+
+- README rewritten for "let Claude or Cursor audit a site": quickstart for the hosted server and npx, example prompts, tools table, free vs paid.
+
+- `start_crawl` and `start_deep_audit` name the tool to poll (`poll_tool`, `next_step`) instead of
+  a REST path. The audit hint for Core Web Vitals names `include_core_web_vitals`, not `cwv=true`.
+- Tool descriptions and server instructions no longer carry prices or sales wording (Claude
+  Connectors Directory review rules). Plan requirements stay. The hosted server no longer offers
+  `citation_topup_checkout` or `backlinks` (not open to customers yet); the stdio package still does.
+- `history` returns the most recent points instead of the oldest, so `summary` ends at the latest
+  audit. `history_domains` takes `limit` (default 100) and returns `total`. `citation_check`
+  declares `domains` as required, as the API already did.
+- `agent_view` tool: `GET /agent-view`, what ChatGPT-User, GPTBot, PerplexityBot and ClaudeBot
+  receive compared with a browser (blocks, challenge pages, text parity, content that needs
+  JavaScript). Paid plans; counts as one audit.
+- `citation_tracker_history`: optional `change_date` and `runs` add `before_after`, the runs
+  before that date compared with the runs on or after it, per engine, with counts and a plain
+  note when there are too few runs to compare.
+
 ## 1.5.1 (2026-11-14)
 
 - `usage`: the plan key can now be `scale`, the new plan above Ultra (100,000 audits a

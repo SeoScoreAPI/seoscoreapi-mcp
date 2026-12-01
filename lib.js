@@ -5,7 +5,7 @@
 
 import { readFileSync } from "node:fs";
 
-export const VERSION = "1.5.1";
+export const VERSION = "1.6.0";
 export const DEFAULT_BASE = "https://seoscoreapi.com";
 
 // Main host: /deep-audit/usage (its /usage is the per-URL allowance).
@@ -99,19 +99,38 @@ export function createDispatcher({
     return body;
   }
 
+  // The REST answers speak REST; a tool caller gets the MCP names (same rules in mcp_remote.py).
+  function mcpCwvHint(out) {
+    if (Array.isArray(out)) out.forEach(mcpCwvHint);
+    else if (out && typeof out === "object") {
+      const cwv = out.core_web_vitals;
+      if (cwv && typeof cwv.hint === "string") {
+        cwv.hint = cwv.hint.replace("Add cwv=true to this request", "Set include_core_web_vitals to true on this tool");
+      }
+      Object.values(out).forEach((v) => { if (v && typeof v === "object") mcpCwvHint(v); });
+    }
+    return out;
+  }
+
+  function mcpJob(out, getTool) {
+    if (!out || typeof out !== "object" || !out.job_id) return out;
+    const { poll: _rest, ...view } = out;
+    return { ...view, poll_tool: getTool, next_step: `Call ${getTool} with job_id=${out.job_id}.` };
+  }
+
   return async function dispatch(name, args = {}) {
     switch (name) {
       case "audit": {
         const u = encodeURIComponent(args.url);
         // Demo endpoint when no key, full /audit when key present.
-        if (!apiKey) return ok(await call("GET", `/demo-audit?url=${u}`, { requireKey: false }));
+        if (!apiKey) return ok(mcpCwvHint(await call("GET", `/demo-audit?url=${u}`, { requireKey: false })));
         const cwv = args.include_core_web_vitals === true ? "&cwv=true" : "";
-        return ok(await call("GET", `/audit?url=${u}${cwv}`));
+        return ok(mcpCwvHint(await call("GET", `/audit?url=${u}${cwv}`)));
       }
       case "batch_audit":
-        return ok(await call("POST", "/audit/batch", {
+        return ok(mcpCwvHint(await call("POST", "/audit/batch", {
           body: args.include_core_web_vitals === true ? { urls: args.urls, cwv: true } : { urls: args.urls },
-        }));
+        })));
       case "usage":
         return ok(await call("GET", "/usage"));
       case "report_url":
@@ -126,7 +145,7 @@ export function createDispatcher({
         return ok(await call("GET", `/history?url=${u}&limit=${limit}`));
       }
       case "history_domains":
-        return ok(await call("GET", "/history/domains"));
+        return ok(await call("GET", `/history/domains?limit=${args.limit || 100}`));
       case "deep_audit": {
         const job = await call("POST", "/site-audit", { host: deepBase, body: deepBody({ url: args.url, business_type: args.business_type }) });
         const timeoutS = Number(args.timeout_seconds) || 600;
@@ -142,7 +161,7 @@ export function createDispatcher({
         }
       }
       case "start_deep_audit":
-        return ok(await call("POST", "/site-audit", { host: deepBase, body: deepBody(args) }));
+        return ok(mcpJob(await call("POST", "/site-audit", { host: deepBase, body: deepBody(args) }), "get_deep_audit"));
       case "get_deep_audit":
         return ok(await call("GET", `/site-audit/${encodeURIComponent(args.job_id)}`, { host: deepBase }));
       case "deep_audit_usage":
@@ -166,6 +185,8 @@ export function createDispatcher({
         return ok(await call("GET", `/trackers${qs({ url: args.url })}`));
       case "conversion":
         return ok(await call("GET", `/conversion${qs({ url: args.url, page_type: args.page_type })}`));
+      case "agent_view":
+        return ok(await call("GET", `/agent-view${qs({ url: args.url })}`));
       case "quick_wins": {
         if (args.rows === undefined && args.csv === undefined) throw new Error("Pass rows or csv");
         const body = pick(args, ["rows", "csv", "min_impressions", "target_position", "limit", "exclude_terms"]);
@@ -202,7 +223,7 @@ export function createDispatcher({
         }
       }
       case "start_crawl":
-        return ok(await call("POST", "/crawl", { body: pick(args, ["url", "max_pages"]) }));
+        return ok(mcpJob(await call("POST", "/crawl", { body: pick(args, ["url", "max_pages"]) }), "get_crawl"));
       case "get_crawl":
         return ok(await call("GET", `/crawl/${id(args.job_id)}`));
       case "citation_starter_prompts":
@@ -228,7 +249,9 @@ export function createDispatcher({
       case "get_citation_run":
         return ok(await call("GET", `/citations/runs/${id(args.run_id)}`));
       case "citation_tracker_history":
-        return ok(await call("GET", `/citations/trackers/${id(args.tracker_id)}/history${qs({ days: args.days })}`));
+        return ok(await call("GET", `/citations/trackers/${id(args.tracker_id)}/history${qs({
+          days: args.days, change_date: args.change_date, runs: args.runs,
+        })}`));
       case "citation_check":
         return ok(await call("POST", "/citations/check", {
           body: pick(args, ["brand", "prompt", "domains", "engines", "samples", "competitors"]),

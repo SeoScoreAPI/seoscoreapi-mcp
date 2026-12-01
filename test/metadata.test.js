@@ -61,7 +61,8 @@ test("ok() wraps strings under the tool's documented key", () => {
   assert.equal(ok("x", "llms_txt").content[0].text, "x");
 });
 
-test("instructions tell a new user where to get a free key", () => {
+test("instructions say where to sign up, with no prices", () => {
   assert.match(INSTRUCTIONS, /https:\/\/seoscoreapi\.com\/#signup/);
-  assert.match(INSTRUCTIONS, /no card/);
+  assert.doesNotMatch(INSTRUCTIONS, /\$\d/);
+  for (const t of TOOLS) assert.doesNotMatch(t.description, /\$\d/, `${t.name}: no prices in tool text`);
 });

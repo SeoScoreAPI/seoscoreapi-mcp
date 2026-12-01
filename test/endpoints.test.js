@@ -35,6 +35,7 @@ const CASES = [
   ["ai_readability", { url: "https://e.com" }, "GET", `/ai-readability${q({ url: "https://e.com" })}`],
   ["trackers", { url: "https://e.com" }, "GET", `/trackers${q({ url: "https://e.com" })}`],
   ["conversion", { url: "https://e.com", page_type: "saas" }, "GET", `/conversion${q({ url: "https://e.com", page_type: "saas" })}`],
+  ["agent_view", { url: "https://e.com" }, "GET", `/agent-view${q({ url: "https://e.com" })}`],
   ["quick_wins", { csv: "Query,Clicks\nq,1", limit: 5 }, "POST", "/quick-wins", { csv: "Query,Clicks\nq,1", limit: 5 }],
   ["geo_audit", { url: "https://e.com" }, "GET", `/geo/audit${q({ url: "https://e.com" })}`],
   ["geo_brand_probe", { brand: "Acme", domain: "acme.com", prompts: ["p"] }, "POST", "/geo/brand-probe",
@@ -57,8 +58,10 @@ const CASES = [
   ["run_citation_tracker", { tracker_id: 3 }, "POST", "/citations/trackers/3/run"],
   ["get_citation_run", { run_id: 9 }, "GET", "/citations/runs/9"],
   ["citation_tracker_history", { tracker_id: 3, days: 30 }, "GET", `/citations/trackers/3/history${q({ days: 30 })}`],
-  ["citation_check", { brand: "Acme", prompt: "best crm", engines: ["chatgpt"] }, "POST", "/citations/check",
-    { brand: "Acme", prompt: "best crm", engines: ["chatgpt"] }],
+  ["citation_tracker_history", { tracker_id: 3, days: 30, change_date: "2026-11-03", runs: 6 }, "GET",
+    `/citations/trackers/3/history${q({ days: 30, change_date: "2026-11-03", runs: 6 })}`],
+  ["citation_check", { brand: "Acme", prompt: "best crm", engines: ["gemini"] }, "POST", "/citations/check",
+    { brand: "Acme", prompt: "best crm", engines: ["gemini"] }],
   ["citation_topups", {}, "GET", "/citations/topups"],
   ["citation_topup_checkout", { pack: 500 }, "POST", "/citations/topups/checkout", { pack: "500" }],
   ["citation_auto_reload", {}, "GET", "/citations/auto-reload"],
@@ -193,7 +196,7 @@ test("batch_audit sends cwv only when asked", async () => {
 // The engine list must match the server's citation_engines.ENGINES. Until 1.4.2 it left out
 // "gpt", one of the API's default engines, so an MCP client could not select it.
 test("citation tools offer every engine the API accepts", () => {
-  const SERVER_ENGINES = ["claude", "nova", "gpt", "chatgpt", "gemini", "perplexity"];
+  const SERVER_ENGINES = ["claude", "nova", "gpt", "gemini", "perplexity"];
   for (const name of ["create_citation_tracker", "update_citation_tracker", "citation_check"]) {
     const tool = TOOLS.find((t) => t.name === name);
     assert.ok(tool, `${name} exists`);
