@@ -1,5 +1,7 @@
 # SEO Score API MCP server: let Claude or Cursor audit a site
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-seoscoreapi-seoscoreapi-mcp-b2dfb1e9/badge.svg)](https://www.tensorblock.co/mcp/servers/github-seoscoreapi-seoscoreapi-mcp-b2dfb1e9)
+
 Ask Claude, Cursor, VS Code Copilot or Windsurf to audit any website for SEO, AI search visibility (GEO), ADA / WCAG accessibility and conversion, crawl it for broken pages, and track whether AI assistants cite your brand. Hosted at `https://seoscoreapi.com/mcp`, or run locally with `npx -y seoscoreapi-mcp`.
 
 **[Get a free API key](https://seoscoreapi.com/?utm_source=github&utm_medium=readme&utm_campaign=mcp#signup)**: 20 audits a month, no card.
